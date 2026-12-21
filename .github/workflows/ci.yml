@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/test.sh
+      - run: scripts/build-app.sh
+      - run: ditto -c -k --keepParent "build/Toolbar AirPods.app" build/ToolbarAirPods.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToolbarAirPods
+          path: build/ToolbarAirPods.zip
