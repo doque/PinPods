@@ -7,7 +7,7 @@ import SwiftUI
 final class StatusItemController: NSObject {
     private let model: AppModel
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private let icon = NSImage(systemSymbolName: "airpods.pro", accessibilityDescription: "Toolbar AirPods")
+    private let icon = NSImage(systemSymbolName: "airpods.pro", accessibilityDescription: "PinPods")
     private let checkmark = NSImage(systemSymbolName: "checkmark", accessibilityDescription: "Switched")
     private var confirmation: Task<Void, Never>?
 

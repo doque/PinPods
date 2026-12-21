@@ -1,5 +1,5 @@
 import Testing
-@testable import ToolbarAirPodsKit
+@testable import PinPodsKit
 
 struct AutomaticSelectionTests {
     @Test func outputPicksConnectedAirPods() {

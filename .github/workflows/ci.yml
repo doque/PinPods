@@ -15,8 +15,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/test.sh
       - run: scripts/build-app.sh
-      - run: ditto -c -k --keepParent "build/Toolbar AirPods.app" build/ToolbarAirPods.zip
+      - run: ditto -c -k --keepParent "build/PinPods.app" build/PinPods.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: ToolbarAirPods
-          path: build/ToolbarAirPods.zip
+          name: PinPods
+          path: build/PinPods.zip

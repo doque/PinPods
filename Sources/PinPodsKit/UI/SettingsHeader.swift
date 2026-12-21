@@ -13,7 +13,7 @@ struct SettingsHeader: View {
                 .background(isActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary), in: .circle)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Toolbar AirPods")
+                Text("PinPods")
                     .font(.headline)
                 Text(outputName.map { "Playing on \($0)" } ?? "No output device")
                     .font(.subheadline)

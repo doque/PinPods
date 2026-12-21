@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import ToolbarAirPodsKit
+@testable import PinPodsKit
 
 /// Serialized because the tests share one defaults suite.
 @Suite(.serialized)
@@ -11,8 +11,8 @@ struct AppModelTests {
     let defaults: UserDefaults
 
     init() throws {
-        defaults = try #require(UserDefaults(suiteName: "toolbar-airpods-tests"))
-        defaults.removePersistentDomain(forName: "toolbar-airpods-tests")
+        defaults = try #require(UserDefaults(suiteName: "pinpods-tests"))
+        defaults.removePersistentDomain(forName: "pinpods-tests")
     }
 
     func model(_ audio: FakeAudio) -> AppModel {

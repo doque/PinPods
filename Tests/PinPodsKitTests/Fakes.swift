@@ -1,5 +1,5 @@
 import CoreAudio
-@testable import ToolbarAirPodsKit
+@testable import PinPodsKit
 
 @MainActor
 final class FakeAudio: AudioHardware {

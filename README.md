@@ -1,7 +1,7 @@
 <p align="center">
   <img src="docs/icon.png" width="128" alt="">
 </p>
-<h1 align="center">Toolbar AirPods</h1>
+<h1 align="center">PinPods</h1>
 <p align="center">Click the menu bar icon and your Mac plays through your AirPods.</p>
 
 <p align="center">
@@ -20,10 +20,10 @@
 You need macOS 15 or later and Apple's Command Line Tools. If you don't have those, run `xcode-select --install` first.
 
 ```sh
-git clone https://github.com/doque/toolbar-airpods.git
-cd toolbar-airpods
+git clone https://github.com/doque/PinPods.git
+cd PinPods
 scripts/build-app.sh --install
-open "/Applications/Toolbar AirPods.app"
+open /Applications/PinPods.app
 ```
 
 There's no ready-made download yet.

@@ -91,7 +91,7 @@ func render(size: Int) -> NSBitmapImageRep {
 func png(_ size: Int) -> Data { render(size: size).representation(using: .png, properties: [:])! }
 
 let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let iconset = FileManager.default.temporaryDirectory.appending(path: "ToolbarAirPods.iconset")
+let iconset = FileManager.default.temporaryDirectory.appending(path: "PinPods.iconset")
 try? FileManager.default.removeItem(at: iconset)
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 for base in [16, 32, 128, 256, 512] {

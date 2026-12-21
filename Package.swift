@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "toolbar-airpods",
+    name: "PinPods",
     platforms: [.macOS(.v15)],
     targets: [
-        .target(name: "ToolbarAirPodsKit"),
-        .executableTarget(name: "ToolbarAirPods", dependencies: ["ToolbarAirPodsKit"]),
-        .testTarget(name: "ToolbarAirPodsKitTests", dependencies: ["ToolbarAirPodsKit"]),
+        .target(name: "PinPodsKit"),
+        .executableTarget(name: "PinPods", dependencies: ["PinPodsKit"]),
+        .testTarget(name: "PinPodsKitTests", dependencies: ["PinPodsKit"]),
     ]
 )

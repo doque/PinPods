@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import ToolbarAirPodsKit
+@testable import PinPodsKit
 
 /// Draws the settings offscreen with sample devices. Run by scripts/screenshots.sh.
 @MainActor
@@ -11,8 +11,8 @@ struct SettingsScreenshot {
     @Test(.enabled(if: folder != nil), arguments: ["light", "dark"], ["automatic", "custom"])
     func render(appearance: String, variant: String) throws {
         let folder = try #require(Self.folder)
-        let defaults = try #require(UserDefaults(suiteName: "toolbar-airpods-screenshot"))
-        defaults.removePersistentDomain(forName: "toolbar-airpods-screenshot")
+        let defaults = try #require(UserDefaults(suiteName: "pinpods-screenshot"))
+        defaults.removePersistentDomain(forName: "pinpods-screenshot")
         let model = AppModel(
             audio: FakeAudio([.speakers, .builtInMic, .airPods, .airPodsMic, .usbMic], output: 3, input: 6),
             bluetooth: FakeBluetooth(), loginItem: FakeLoginItem(), defaults: defaults)

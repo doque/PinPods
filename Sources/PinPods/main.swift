@@ -1,5 +1,5 @@
 import AppKit
-import ToolbarAirPodsKit
+import PinPodsKit
 
 let app = NSApplication.shared
 let delegate = AppDelegate()
