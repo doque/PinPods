@@ -1,36 +1,23 @@
-<p align="center"><img src="docs/icon.png" width="128" alt=""></p>
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="">
+</p>
+<h1 align="center">Toolbar AirPods</h1>
+<p align="center">Click the menu bar icon and your Mac plays through your AirPods.</p>
 
-# Toolbar AirPods
-
-A macOS menu bar icon that moves your Mac's sound to your AirPods with one click.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png">
-  <img src="docs/settings-light.png" width="300" alt="Settings with an output menu, an input menu and a launch at login switch">
-</picture>
-
-## Use
-
-- **Click** the icon to switch output and input. A checkmark confirms it.
-- **Right-click** (or Control- or Option-click) for settings. Opening the app again also shows them.
-- No icon? If the menu bar is full, macOS tucks it behind the notch or the `«` button. Hold Command and drag it to the right.
-- The icon is **dimmed** while sound plays somewhere else, and pulses while connecting.
-
-## Settings
-
-| Setting | Automatic (default) | Or choose |
-| --- | --- | --- |
-| Output | The connected AirPods. With two pairs, the one already playing. Beats headphones count too. | Any output, or a paired Bluetooth device. If it's away, a click connects it first. |
-| Input | A wired external microphone (USB, Thunderbolt), otherwise the built-in one. | Any input, or a paired Bluetooth headset. Falls back to Automatic if unavailable. |
-| Launch at login | Off | On |
-
-Automatic never picks the AirPods microphone: using it makes macOS reduce AirPods playback to call quality. Choose it under Input if you want it anyway.
-
-To list and connect paired devices that are away, click **Show disconnected AirPods…** in settings and allow Bluetooth access. Everything else works without permissions. The app makes no network requests.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/settings-automatic-dark.png">
+    <img src="docs/settings-automatic-light.png" width="348" alt="Settings with output and input both on Automatic">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/settings-custom-dark.png">
+    <img src="docs/settings-custom-light.png" width="348" alt="Settings with AirPods Max as output and the MacBook microphone as input">
+  </picture>
+</p>
 
 ## Install
 
-Requires macOS 15 or later, and Xcode or the Command Line Tools (Swift 6) to build.
+You need macOS 15 or later and Apple's Command Line Tools. If you don't have those, run `xcode-select --install` first.
 
 ```sh
 git clone https://github.com/doque/toolbar-airpods.git
@@ -39,24 +26,34 @@ scripts/build-app.sh --install
 open "/Applications/Toolbar AirPods.app"
 ```
 
-Builds are signed ad hoc, so macOS may ask for Bluetooth access again after a rebuild. Set `CODESIGN_IDENTITY` to a certificate of yours to avoid that.
+There's no ready-made download yet.
 
-## Develop
+**Can't see the icon?** Your menu bar is probably full, and macOS has hidden it behind the notch or the `«` button. Hold Command and drag it to the right.
 
-```sh
-scripts/test.sh               # unit tests, no audio devices touched
-scripts/build-app.sh          # build/Toolbar AirPods.app
-scripts/screenshots.sh        # redraw the README screenshots offscreen
-swift scripts/make-icon.swift # redraw the app icon
-```
+## Using it
 
-- `Sources/ToolbarAirPodsKit/AppModel.swift`: state, settings and the switch itself
-- `Sources/ToolbarAirPodsKit/Audio`: Core Audio, and the rules behind Automatic
-- `Sources/ToolbarAirPodsKit/Bluetooth`: paired devices and connecting
-- `Sources/ToolbarAirPodsKit/UI`: menu bar icon and settings
+Click the icon to switch. Right-click it for settings.
 
-The app listens for Core Audio changes instead of polling, and has no dependencies.
+The icon is dimmed when sound is playing somewhere other than your AirPods (or whichever output you chose).
+
+Out of the box, sound goes to the AirPods that are connected. The microphone is your USB mic if one is plugged in, and the Mac's own mic if not. You can pick different devices in settings.
+
+To choose AirPods that aren't connected right now, click **Show disconnected AirPods…** in settings and allow Bluetooth. Clicking the icon will then connect them before switching.
+
+### Why doesn't it use the AirPods microphone?
+
+When a Mac records from AirPods, playback drops to phone-call quality. If you'd like to use that mic anyway, choose your AirPods under Input.
+
+### Does it collect anything?
+
+No. It never goes online. Bluetooth is the only permission it asks for, and only if you want it to connect AirPods for you.
+
+## Working on the code
+
+It's a plain Swift package with no dependencies. `scripts/test.sh` runs the tests and `scripts/build-app.sh` builds the app into `build/`. Bug reports and pull requests are welcome.
+
+If you rebuild often, macOS may keep asking for Bluetooth access. Setting `CODESIGN_IDENTITY` to your own signing certificate stops that.
 
 ## License
 
-[MIT](LICENSE). Not affiliated with Apple. AirPods and Beats are trademarks of Apple Inc.
+[MIT](LICENSE). This project isn't affiliated with Apple. AirPods is a trademark of Apple Inc.

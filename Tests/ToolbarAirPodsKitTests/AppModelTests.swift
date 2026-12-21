@@ -41,7 +41,7 @@ struct AppModelTests {
         let audio = FakeAudio([.speakers, .builtInMic], output: 1, input: 2)
         bluetooth.onConnect = { _ in audio.list += [.airPods, .airPodsMic] }
         let model = model(audio)
-        model.outputChoice = SavedDevice(key: AudioDevice.airPods.key, name: "My AirPods Pro")
+        model.outputChoice = SavedDevice(key: AudioDevice.airPods.key, name: "AirPods Pro")
         #expect(await model.switchAudio())
         #expect(bluetooth.connected == ["AA-BB-CC-DD-EE-01"])
         #expect(audio.defaults == [.output: 3, .input: 2])
@@ -50,9 +50,9 @@ struct AppModelTests {
     @Test func unreachableDeviceReportsError() async {
         let audio = FakeAudio([.speakers], output: 1)
         let model = model(audio)
-        model.outputChoice = SavedDevice(key: AudioDevice.airPods.key, name: "My AirPods Pro")
+        model.outputChoice = SavedDevice(key: AudioDevice.airPods.key, name: "AirPods Pro")
         #expect(await !model.switchAudio())
-        #expect(model.errorMessage == SwitchError.unreachable("My AirPods Pro").localizedDescription)
+        #expect(model.errorMessage == SwitchError.unreachable("AirPods Pro").localizedDescription)
         #expect(!model.isSwitching)
     }
 
@@ -91,13 +91,13 @@ struct AppModelTests {
 
     @Test func pairedDevicesAreListedOnce() {
         bluetooth.paired = [
-            PairedDevice(key: "AA-BB-CC-DD-EE-01", name: "My AirPods Pro", hasMicrophone: true),
+            PairedDevice(key: "AA-BB-CC-DD-EE-01", name: "AirPods Pro", hasMicrophone: true),
             PairedDevice(key: "AA-BB-CC-DD-EE-09", name: "Old AirPods", hasMicrophone: true),
             PairedDevice(key: "AA-BB-CC-DD-EE-0A", name: "Kitchen Speaker", hasMicrophone: false),
         ]
         let model = model(FakeAudio([.airPods, .airPodsMic, .speakers]))
         model.refresh()
-        #expect(model.connectedOptions(.output).map(\.device.name) == ["MacBook Pro Speakers", "My AirPods Pro"])
+        #expect(model.connectedOptions(.output).map(\.device.name) == ["AirPods Pro", "MacBook Pro Speakers"])
         #expect(model.disconnectedOptions(.output).map(\.device.name) == ["Kitchen Speaker", "Old AirPods"])
         #expect(model.disconnectedOptions(.input).map(\.device.name) == ["Old AirPods"])
     }
@@ -115,7 +115,7 @@ struct AppModelTests {
         audio.defaults[.output] = 3
         audio.onChange?()
         #expect(model.isActive)
-        #expect(model.currentOutputName == "My AirPods Pro")
+        #expect(model.currentOutputName == "AirPods Pro")
     }
 
     @Test func togglesLoginItem() {

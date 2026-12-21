@@ -53,10 +53,10 @@ extension AudioDevice {
         id: 2, uid: "BuiltInMicrophoneDevice", name: "MacBook Pro Microphone",
         transport: kAudioDeviceTransportTypeBuiltIn, hasInput: true)
     static let airPods = AudioDevice(
-        id: 3, uid: "AA-BB-CC-DD-EE-01:output", name: "My AirPods Pro",
+        id: 3, uid: "AA-BB-CC-DD-EE-01:output", name: "AirPods Pro",
         transport: kAudioDeviceTransportTypeBluetooth, modelUID: "2027 4c", hasOutput: true)
     static let airPodsMic = AudioDevice(
-        id: 4, uid: "AA-BB-CC-DD-EE-01:input", name: "My AirPods Pro",
+        id: 4, uid: "AA-BB-CC-DD-EE-01:input", name: "AirPods Pro",
         transport: kAudioDeviceTransportTypeBluetooth, modelUID: "2027 4c", hasInput: true)
     static let otherAirPods = AudioDevice(
         id: 5, uid: "AA-BB-CC-DD-EE-02:output", name: "Studio Pair",
