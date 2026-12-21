@@ -2,7 +2,11 @@
   <img src="docs/icon.png" width="128" alt="">
 </p>
 <h1 align="center">PinPods</h1>
-<p align="center">Click the menu bar icon and your Mac plays through your AirPods.</p>
+<p align="center">One click puts your Mac's sound back on your AirPods.</p>
+
+You put your AirPods in, press play, and the music comes out of your laptop. They've dropped the connection, or macOS has picked the monitor again. So you go digging through Bluetooth settings while everyone on the call waits.
+
+PinPods is a menu bar icon that fixes this. Pick your headphones and mic once. When the sound ends up in the wrong place, click the icon and your Mac switches back to them. If the headphones have disconnected, PinPods reconnects them first.
 
 <p align="center">
   <picture>
@@ -17,7 +21,7 @@
 
 ## Install
 
-You need macOS 15 or later and Apple's Command Line Tools. If you don't have those, run `xcode-select --install` first.
+You need macOS 15 or later. There's no download yet, so you build it yourself with these four lines:
 
 ```sh
 git clone https://github.com/doque/PinPods.git
@@ -26,34 +30,35 @@ scripts/build-app.sh --install
 open /Applications/PinPods.app
 ```
 
-There's no ready-made download yet.
+If the build complains about missing tools, run `xcode-select --install` and try again.
 
-**Can't see the icon?** Your menu bar is probably full, and macOS has hidden it behind the notch or the `«` button. Hold Command and drag it to the right.
+If you don't see the icon, your menu bar is probably full and macOS has tucked it behind the notch or the `«`. Hold Command and drag it to the right.
 
-## Using it
+## Set it up
 
-Click the icon to switch. Right-click it for settings.
+Right-click the icon to open settings.
 
-The icon is dimmed when sound is playing somewhere other than your AirPods (or whichever output you chose).
+You can leave both menus on Automatic. PinPods then uses whichever AirPods are connected, plus your USB mic if you have one plugged in. Otherwise it uses the Mac's own mic.
 
-Out of the box, sound goes to the AirPods that are connected. The microphone is your USB mic if one is plugged in, and the Mac's own mic if not. You can pick different devices in settings.
+**If your AirPods keep disconnecting, pick them by name under Output.** That's how PinPods knows which pair to reconnect. If they're not in the list, click **Show disconnected AirPods…** and allow Bluetooth. Other Bluetooth headphones and speakers work too.
 
-To choose AirPods that aren't connected right now, click **Show disconnected AirPods…** in settings and allow Bluetooth. Clicking the icon will then connect them before switching.
+After that, just click. You'll see a checkmark when it's done. A dimmed icon means the sound is going somewhere else.
 
-### Why doesn't it use the AirPods microphone?
+## Questions
 
-When a Mac records from AirPods, playback drops to phone-call quality. If you'd like to use that mic anyway, choose your AirPods under Input.
+**Why is it using my Mac's mic when I have AirPods in?**
+Because AirPods sound like a phone call as soon as your Mac uses their mic. If you're fine with that, pick them under Input.
 
-### Does it collect anything?
+**Why does it want Bluetooth access?**
+To find your paired headphones and reconnect them. Switching between things that are already connected works without it. PinPods never goes online.
 
-No. It never goes online. Bluetooth is the only permission it asks for, and only if you want it to connect AirPods for you.
+**It asks for Bluetooth access every time I rebuild. Can I stop that?**
+Yes, set `CODESIGN_IDENTITY` to your own signing certificate before you build.
 
-## Working on the code
+## Contributing
 
-It's a plain Swift package with no dependencies. `scripts/test.sh` runs the tests and `scripts/build-app.sh` builds the app into `build/`. Bug reports and pull requests are welcome.
-
-If you rebuild often, macOS may keep asking for Bluetooth access. Setting `CODESIGN_IDENTITY` to your own signing certificate stops that.
+Found a bug, or a headset that won't reconnect? [Open an issue](https://github.com/doque/PinPods/issues). If you want to fix it yourself, it's a small Swift package, and `scripts/test.sh` runs the tests.
 
 ## License
 
-[MIT](LICENSE). This project isn't affiliated with Apple. AirPods is a trademark of Apple Inc.
+[MIT](LICENSE). PinPods isn't made by Apple or connected to them. AirPods is their trademark.
