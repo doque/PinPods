@@ -31,7 +31,7 @@ struct SettingsView: View {
             )
 
             if model.bluetoothAccess != .allowed {
-                Button("Show disconnected AirPods…", systemImage: "plus.circle", action: allowBluetooth)
+                Button(bluetoothButtonTitle, systemImage: "plus.circle", action: allowBluetooth)
                     .buttonStyle(.link)
                     .help("Needs Bluetooth access to list paired devices and connect them")
             }
@@ -62,14 +62,24 @@ struct SettingsView: View {
         .frame(width: 300)
     }
 
+    private var bluetoothButtonTitle: String {
+        if model.bluetoothAccess == .denied { return "Allow Bluetooth in System Settings…" }
+        return model.missingChoice(.output).map { "Allow Bluetooth to reconnect \($0.name)…" }
+            ?? "Show disconnected AirPods…"
+    }
+
     private var outputCaption: String {
-        if model.outputChoice != nil { return "Connects first if needed." }
+        if model.missingChoice(.output) != nil { return "Not connected. Click the menu bar icon to reconnect." }
+        if model.outputChoice != nil { return "Connected" }
         return model.automaticDevice(.output).map { "Connected AirPods: \($0.name)" }
             ?? "Uses your AirPods once they’re connected."
     }
 
     private var inputCaption: String {
-        if model.inputChoice != nil { return "Falls back to Automatic if unavailable." }
+        if model.missingChoice(.input) != nil {
+            return "Not connected. Using \(model.automaticDevice(.input)?.name ?? "the current microphone") until it’s back."
+        }
+        if model.inputChoice != nil { return "Connected" }
         guard let device = model.automaticDevice(.input) else { return "Leaves the microphone unchanged." }
         return device.isExternalMicrophone
             ? "External mic: \(device.name)"

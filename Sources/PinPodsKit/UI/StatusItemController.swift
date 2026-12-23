@@ -59,6 +59,9 @@ final class StatusItemController: NSObject {
         if await model.switchAudio() {
             confirm()
         } else {
+            // A checkmark left from the click before would contradict the message.
+            confirmation?.cancel()
+            statusItem.button?.image = icon
             showSettings()
         }
     }

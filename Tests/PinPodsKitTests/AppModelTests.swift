@@ -17,7 +17,7 @@ struct AppModelTests {
 
     func model(_ audio: FakeAudio) -> AppModel {
         AppModel(audio: audio, bluetooth: bluetooth, loginItem: loginItem, defaults: defaults,
-                 connectTimeout: .milliseconds(500), settleTime: .zero)
+                 connectTimeout: .milliseconds(500), settleTime: .zero, answerTimeout: .milliseconds(300))
     }
 
     @Test func automaticSwitchesOutputAndInput() async {
@@ -54,6 +54,62 @@ struct AppModelTests {
         #expect(await !model.switchAudio())
         #expect(model.errorMessage == SwitchError.unreachable("AirPods Pro").localizedDescription)
         #expect(!model.isSwitching)
+    }
+
+    static let airPodsChoice = SavedDevice(key: AudioDevice.airPods.key, name: "AirPods Pro")
+
+    @Test func clickAsksForBluetoothThenConnects() async {
+        let audio = FakeAudio([.speakers, .builtInMic], output: 1, input: 2)
+        bluetooth.access = .notAsked
+        bluetooth.answer = .allowed
+        bluetooth.onConnect = { _ in audio.list.append(.airPods) }
+        let model = model(audio)
+        model.outputChoice = Self.airPodsChoice
+        #expect(await model.switchAudio())
+        #expect(audio.defaults[.output] == 3)
+        #expect(model.bluetoothAccess == .allowed)
+    }
+
+    @Test(arguments: [BluetoothAccess.denied, nil])
+    func withoutBluetoothAccessNothingSwitches(answer: BluetoothAccess?) async {
+        let audio = FakeAudio([.speakers], output: 1)
+        bluetooth.access = .notAsked
+        bluetooth.answer = answer
+        let model = model(audio)
+        model.outputChoice = Self.airPodsChoice
+        #expect(await !model.switchAudio())
+        #expect(audio.defaults[.output] == 1)
+        #expect(bluetooth.connected.isEmpty)
+        #expect(model.errorMessage == SwitchError.bluetoothAccess("AirPods Pro").localizedDescription)
+    }
+
+    @Test func bluetoothOffIsReported() async {
+        bluetooth.isPoweredOn = false
+        let model = model(FakeAudio([.speakers], output: 1))
+        model.outputChoice = Self.airPodsChoice
+        #expect(await !model.switchAudio())
+        #expect(model.errorMessage == SwitchError.bluetoothOff("AirPods Pro").localizedDescription)
+    }
+
+    @Test func noSuccessIfSoundDidNotMove() async {
+        let audio = FakeAudio([.speakers, .airPods], output: 1)
+        audio.ignoresChanges = true
+        let model = model(audio)
+        #expect(await !model.switchAudio())
+        #expect(model.errorMessage == SwitchError.didNotSwitch("AirPods Pro").localizedDescription)
+    }
+
+    @Test func errorClearsWhenDeviceComesBack() async {
+        let audio = FakeAudio([.speakers], output: 1)
+        let model = model(audio)
+        model.outputChoice = Self.airPodsChoice
+        #expect(await !model.switchAudio())
+        #expect(model.missingChoice(.output) == Self.airPodsChoice)
+        audio.list.append(.airPods)
+        audio.defaults[.output] = 3
+        audio.onChange?()
+        #expect(model.errorMessage == nil)
+        #expect(model.missingChoice(.output) == nil)
     }
 
     @Test func missingWiredDeviceIsNotConnectedOverBluetooth() async {

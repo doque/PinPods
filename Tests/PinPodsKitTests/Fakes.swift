@@ -7,6 +7,7 @@ final class FakeAudio: AudioHardware {
     var list: [AudioDevice]
     var defaults: [AudioDirection: AudioObjectID]
     var error: SwitchError?
+    var ignoresChanges = false
 
     init(_ list: [AudioDevice], output: AudioObjectID? = nil, input: AudioObjectID? = nil) {
         self.list = list
@@ -19,7 +20,7 @@ final class FakeAudio: AudioHardware {
     func defaultDevice(_ direction: AudioDirection) -> AudioObjectID? { defaults[direction] }
     func setDefaultDevice(_ id: AudioObjectID, _ direction: AudioDirection) throws {
         if let error { throw error }
-        defaults[direction] = id
+        if !ignoresChanges { defaults[direction] = id }
     }
 }
 
@@ -28,10 +29,15 @@ final class FakeBluetooth: BluetoothDevices {
     var onAccessChange: (() -> Void)?
     var access = BluetoothAccess.allowed
     var paired: [PairedDevice] = []
+    var isPoweredOn = true
+    var answer: BluetoothAccess?
     var onConnect: ((String) -> Void)?
     private(set) var connected: [String] = []
 
-    func requestAccess() {}
+    func requestAccess() {
+        if let answer { access = answer }
+        onAccessChange?()
+    }
     func pairedAudioDevices() -> [PairedDevice] { paired }
     func connect(key: String) {
         connected.append(key)

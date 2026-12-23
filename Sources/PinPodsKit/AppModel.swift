@@ -44,6 +44,7 @@ final class AppModel {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let connectTimeout: Duration
     @ObservationIgnored private let settleTime: Duration
+    @ObservationIgnored private let answerTimeout: Duration
 
     init(
         audio: any AudioHardware,
@@ -51,7 +52,8 @@ final class AppModel {
         loginItem: any LoginItem,
         defaults: UserDefaults = .standard,
         connectTimeout: Duration = .seconds(12),
-        settleTime: Duration = .seconds(1)
+        settleTime: Duration = .seconds(1),
+        answerTimeout: Duration = .seconds(60)
     ) {
         self.audio = audio
         self.bluetooth = bluetooth
@@ -59,6 +61,7 @@ final class AppModel {
         self.defaults = defaults
         self.connectTimeout = connectTimeout
         self.settleTime = settleTime
+        self.answerTimeout = answerTimeout
         outputChoice = Self.load(.output, from: defaults)
         inputChoice = Self.load(.input, from: defaults)
         launchesAtLogin = loginItem.isEnabled
@@ -76,6 +79,12 @@ final class AppModel {
     var isActive: Bool {
         guard let target = connectedTarget(.output) else { return false }
         return target.id == currentOutput
+    }
+
+    /// The chosen device, if it's away. Automatic never is: it only picks from what's connected.
+    func missingChoice(_ direction: AudioDirection) -> SavedDevice? {
+        guard let choice = choice(direction), connectedTarget(direction) == nil else { return nil }
+        return choice
     }
 
     func connectedOptions(_ direction: AudioDirection) -> [DeviceOption] {
@@ -113,7 +122,7 @@ final class AppModel {
     func requestBluetoothAccess() { bluetooth.requestAccess() }
 
     /// Sends the Mac's sound to the chosen output and takes the mic from the chosen input.
-    /// Returns whether the output was switched.
+    /// Returns whether the sound really plays on the chosen output afterwards.
     @discardableResult
     func switchAudio() async -> Bool {
         guard !isSwitching else { return false }
@@ -123,7 +132,7 @@ final class AppModel {
         do {
             refreshAudio()
             let output = try await resolveOutput()
-            try audio.setDefaultDevice(output.id, .output)
+            try await setOutput(output)
             if let input = await resolveInput() {
                 try audio.setDefaultDevice(input.id, .input)
             }
@@ -133,6 +142,19 @@ final class AppModel {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    /// macOS can accept the change and then not make it, or undo it, so look before reporting success.
+    private func setOutput(_ device: AudioDevice) async throws {
+        guard device.id != currentOutput else { return }
+        try audio.setDefaultDevice(device.id, .output)
+        try await Task.sleep(for: min(settleTime, .milliseconds(300)))
+        for _ in 0..<10 {
+            refreshAudio()
+            if currentOutput == device.id { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        throw SwitchError.didNotSwitch(device.name)
     }
 
     // MARK: - Resolving devices
@@ -159,7 +181,9 @@ final class AppModel {
         guard choice.key.wholeMatch(of: /([0-9A-F]{2}-){5}[0-9A-F]{2}/) != nil else {
             throw SwitchError.notConnected(choice.name)
         }
+        try await askForBluetooth()
         guard bluetooth.access == .allowed else { throw SwitchError.bluetoothAccess(choice.name) }
+        guard bluetooth.isPoweredOn else { throw SwitchError.bluetoothOff(choice.name) }
         bluetooth.connect(key: choice.key)
         let deadline = ContinuousClock.now + connectTimeout
         while ContinuousClock.now < deadline {
@@ -174,6 +198,17 @@ final class AppModel {
         throw SwitchError.unreachable(choice.name)
     }
 
+    /// Shows the macOS permission prompt if it hasn't been shown, and waits for the answer.
+    private func askForBluetooth() async throws {
+        guard bluetooth.access == .notAsked else { return }
+        bluetooth.requestAccess()
+        let deadline = ContinuousClock.now + answerTimeout
+        while bluetooth.access == .notAsked, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(200))
+        }
+        refreshBluetooth()
+    }
+
     private func refreshAudio() {
         // Each assignment notifies observers, so skip the ones that change nothing.
         let latest = audio.devices()
@@ -182,10 +217,16 @@ final class AppModel {
         if output != currentOutput { currentOutput = output }
         let input = audio.defaultDevice(.input)
         if input != currentInput { currentInput = input }
+        // The device came back by itself, so an old complaint about it is wrong now.
+        if errorMessage != nil, isActive { errorMessage = nil }
     }
 
     private func refreshBluetooth() {
-        bluetoothAccess = bluetooth.access
+        let access = bluetooth.access
+        if access != bluetoothAccess {
+            bluetoothAccess = access
+            errorMessage = nil
+        }
         paired = bluetooth.pairedAudioDevices()
     }
 

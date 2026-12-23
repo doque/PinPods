@@ -16,6 +16,10 @@ final class SystemBluetooth: NSObject, BluetoothDevices {
         }
     }
 
+    var isPoweredOn: Bool {
+        IOBluetoothHostController.default()?.powerState != kBluetoothHCIPowerStateOFF
+    }
+
     func requestAccess() {
         central = CBCentralManager(delegate: self, queue: .main)
     }

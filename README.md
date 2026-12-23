@@ -40,9 +40,9 @@ Right-click the icon to open settings.
 
 You can leave both menus on Automatic. PinPods then uses whichever AirPods are connected, plus your USB mic if you have one plugged in. Otherwise it uses the Mac's own mic.
 
-**If your AirPods keep disconnecting, pick them by name under Output.** That's how PinPods knows which pair to reconnect. If they're not in the list, click **Show disconnected AirPods…** and allow Bluetooth. Other Bluetooth headphones and speakers work too.
+**If your AirPods keep disconnecting, pick them by name under Output.** That's how PinPods knows which pair to reconnect. If they're not in the list, click **Show disconnected AirPods…** and allow Bluetooth. If you skip that, PinPods asks the first time it needs to reconnect something. Other Bluetooth headphones and speakers work too.
 
-After that, just click. You'll see a checkmark when it's done. A dimmed icon means the sound is going somewhere else.
+After that, just click. You'll see a checkmark once the sound has moved. If it couldn't, PinPods tells you why. A dimmed icon means the sound is going somewhere else.
 
 ## Questions
 
